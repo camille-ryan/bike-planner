@@ -975,6 +975,11 @@ async def _iter_segment_agent(
     def _submit_impl(inp: dict) -> dict:
         try:
             sr = SegmentResult(**inp, status="ok")
+            # A segment agent can include closing tool tags in the Markdown.
+            # The coordinator merges this text verbatim after renumbering.
+            sr.narrative_md = _re.split(
+                r"</(?:narrative_md|parameter|invoke)>", sr.narrative_md, maxsplit=1,
+            )[0]
             result_captured["result"] = sr
             return {"ok": True}
         except ValidationError as ve:
